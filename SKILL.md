@@ -7,9 +7,9 @@ description: Protect the user's attention during long AI coding sessions with Fl
 
 Flowe supports three reset tiers plus focus cycles:
 
-1. **Micro-Resets (`30–90s`, offline, zero login)** — instant breath, palming, or somatic resets during short agent waits (`flowe_reset` / `flowe reset`).
+1. **Micro-Resets (`30–90s`, no account)** — instant breath, palming, or somatic resets during short agent waits (`flowe_reset` / `flowe reset`).
 2. **Real Quick Resets (`5–15 min`, live Flowe AI voice, authenticated)** — listen-only NSDR sessions with live guide + ambient mix (`flowe_quick_reset` / `flowe quick`).
-3. **Real Deep Resets (`15–25 min`, live interactive two-way Flowe voice, authenticated)** — deeper hypnotherapy sessions for burnout, anxiety, or persistent blocks (`flowe_deep_reset` / `flowe deep`).
+3. **Real Deep Resets (`30–50 min`, live two-way voice with Ada, Flowe Pro or a team plan)** — longer sessions for what keeps coming back: burnout, anxiety, persistent blocks (`flowe_deep_reset` / `flowe deep`).
 4. **Focus Cycles (`pomodoro` 25/5, `dev` 50/10, `ultradian` 90/15)** — detached work/break timers with ambient soundscapes (`flowe_focus` / `flowe focus`).
 
 ## Preferred Path: MCP Tools (Interactive Inline Components)
@@ -27,6 +27,7 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - Deeper recovery → `flowe_deep_reset` (`ht_stress`, `ht_anxiety`, `ht_burnout`, `ht_procrastination`, `ht_confidence`, `ht_people_pleasing`, `ht_relationships`, `ht_fears`, `ht_anger`).
    - Focus session → `flowe_focus` (`action: "show"` or `action: "start"` once the user opts in).
    - Sign in → `flowe_auth` (renders an inline browser link + QR + code; no terminal detour).
+4. **Plans and teams:** a free account gets 5 Quick Resets a week; Flowe Pro, alone or through a team, is unlimited. If a card says the team plan is off, tell the user to ask their admin. Do not send a team member to buy Flowe Pro. Offer a micro-reset in the meantime.
 
 ## Short resets: when to invoke
 
