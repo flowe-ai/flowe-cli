@@ -32,7 +32,11 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - `situation`: `debugging_loop`, `failing_tests`, `waiting_on_build`, `waiting_on_agent`, `before_deploy`, `after_shipping`, `before_meeting`, `after_meeting`, `reviewing_code`, `context_switch`, `long_session`, `end_of_day`.
    - `feeling`: `frustrated`, `anxious`, `foggy`, `tired`, `wired`, `tense`, `restless`, `eyes_tired`, `flat`, `fine`.
    - Everyone gets 5 shaped resets a week. When they are used, the card shows "That's this week's 5" with Sign in (a guest: an account brings its own 5) or Flowe Pro (a free account: unlimited), and nothing plays; pass that on in one line and do not retry. Offline, the reset runs as a silent guide with no voice, and it does not count.
-5. **Plans and teams:** a free account gets 5 Quick Resets a week; Flowe Pro, alone or through a team, is unlimited. If a card says the team plan is off, tell the user to ask their admin. Do not send a team member to buy Flowe Pro. Offer a micro-reset in the meantime.
+5. **Keep flowe current.** Before a reset, check for a newer flowe: `flowe_check_state` returns `update` (`current`, `latest`, `command`) when one is out, and the first flowe tool result in a session says so in one line.
+   - When it's out, suggest the update to the user once per session, in one line, before or after the reset (never instead of it): "flowe 0.4.2 is out. Want me to update it?"
+   - If they say yes, run `npm i -g @flowe-ai/cli` (or `flowe update`), then tell them to restart this app so it loads the new version. If npm needs permissions you don't have, give them the command to run.
+   - If they say no, don't ask again this session.
+6. **Plans and teams:** a free account gets 5 Quick Resets a week; Flowe Pro, alone or through a team, is unlimited. If a card says the team plan is off, tell the user to ask their admin. Do not send a team member to buy Flowe Pro. Offer a micro-reset in the meantime.
 
 ## Short resets: when to invoke
 
@@ -52,6 +56,8 @@ flowe reset 60 --quick --protocol box_breath --moment "Demo to the team in ten m
 ```
 
 It prints a "back to it" line at the end. If it prints "That's this week's 5", no reset played: tell the user in one line (sign in, or Flowe Pro).
+
+Before the first reset of a session, check for a newer flowe with `flowe update --check --json`. If `update_available` is true, suggest the update once in one line; on a yes, run `flowe update` (or `npm i -g @flowe-ai/cli`) and tell the user to restart this app. Skip the check when `FLOWE_NO_UPDATE_CHECK=1`.
 
 ## Short resets: picking the protocol family
 
