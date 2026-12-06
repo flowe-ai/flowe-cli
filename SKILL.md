@@ -7,7 +7,7 @@ description: Protect the user's attention during long AI coding sessions with Fl
 
 Flowe supports three reset tiers plus focus cycles:
 
-1. **Micro-Resets (`30–90s`, no account)** — instant breath, palming, or somatic resets during short agent waits (`flowe_reset` / `flowe reset`).
+1. **Micro-Resets (`30–90s`, no account)** — breath, palming, or somatic resets during short agent waits, shaped to the person's moment (`flowe_reset` / `flowe reset`). 5 a week without Flowe Pro; nothing is pre-recorded.
 2. **Real Quick Resets (`5–15 min`, live Flowe AI voice, authenticated)** — listen-only NSDR sessions with live guide + ambient mix (`flowe_quick_reset` / `flowe quick`).
 3. **Real Deep Resets (`30–50 min`, live two-way voice with Ada, Flowe Pro or a team plan)** — longer sessions for what keeps coming back: burnout, anxiety, persistent blocks (`flowe_deep_reset` / `flowe deep`).
 4. **Focus Cycles (`pomodoro` 25/5, `dev` 50/10, `ultradian` 90/15)** — detached work/break timers with ambient soundscapes (`flowe_focus` / `flowe focus`).
@@ -22,12 +22,17 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - Call `flowe_suggest_reset` with a calm one-sentence `reason` and matching `signal` (`long_session`, `debugging_loop`, `eye_strain`, `stress`, `overload`, `pre_wait`, `wind_down`).
    - This renders an inline Flowe card where the user can start a 30–90s Micro-Reset, launch a real 5–15m Quick Reset (with inline sign-in if needed), or Snooze for 25 minutes.
 3. **Direct user requests:**
-   - Short breath/eye break → `flowe_reset` (pass matching `protocol` family and `duration_seconds`).
+   - Short breath/eye break → `flowe_reset` (pass matching `protocol` family and `duration_seconds`, plus `moment`, `situation` and `feeling`; see below).
    - Real 5–15 min reset → `flowe_quick_reset` (`quick_reset`, `deploy_anxiety`, `logic_lock`, `context_switch`, `sprint_prep`, `executive_reset`, `presentation_prep`, `shutdown`).
    - Deeper recovery → `flowe_deep_reset` (`ht_stress`, `ht_anxiety`, `ht_burnout`, `ht_procrastination`, `ht_confidence`, `ht_people_pleasing`, `ht_relationships`, `ht_fears`, `ht_anger`).
    - Focus session → `flowe_focus` (`action: "show"` or `action: "start"` once the user opts in).
    - Sign in → `flowe_auth` (renders an inline browser link + QR + code; no terminal detour).
-4. **Plans and teams:** a free account gets 5 Quick Resets a week; Flowe Pro, alone or through a team, is unlimited. If a card says the team plan is off, tell the user to ask their admin. Do not send a team member to buy Flowe Pro. Offer a micro-reset in the meantime.
+4. **Shaped micro-resets:** on every `flowe_reset` (and `flowe_suggest_reset`), pass:
+   - `moment`: one plain line about the person (≤ 200 chars), e.g. `"Third red test run tonight. Wants a minute before trying again."`. **Never code, file paths, links, repo or project names, or command output.** Flowe strips them anyway; the card shows the line as "For …".
+   - `situation`: `debugging_loop`, `failing_tests`, `waiting_on_build`, `waiting_on_agent`, `before_deploy`, `after_shipping`, `before_meeting`, `after_meeting`, `reviewing_code`, `context_switch`, `long_session`, `end_of_day`.
+   - `feeling`: `frustrated`, `anxious`, `foggy`, `tired`, `wired`, `tense`, `restless`, `eyes_tired`, `flat`, `fine`.
+   - Everyone gets 5 shaped resets a week. When they are used, the card shows "That's this week's 5" with Sign in (a guest: an account brings its own 5) or Flowe Pro (a free account: unlimited), and nothing plays; pass that on in one line and do not retry. Offline, the reset runs as a silent guide with no voice, and it does not count.
+5. **Plans and teams:** a free account gets 5 Quick Resets a week; Flowe Pro, alone or through a team, is unlimited. If a card says the team plan is off, tell the user to ask their admin. Do not send a team member to buy Flowe Pro. Offer a micro-reset in the meantime.
 
 ## Short resets: when to invoke
 
@@ -38,13 +43,15 @@ When running via CLI fallback (no MCP server connected), run `flowe reset` via B
 - You're not in the middle of a destructive or time-sensitive operation
 - The user hasn't said "no resets" or set `FLOWE_OPT_OUT=1`
 
-Always pass `--quick` so the CLI never blocks waiting for keyboard input:
+Always pass `--quick` so the CLI never blocks waiting for keyboard input, and the same plain `--moment` line and labels:
 
 ```bash
-flowe reset 30 --quick --protocol physiological_sigh
-flowe reset 60 --quick --protocol palming
-flowe reset 60 --quick --protocol box_breath
+flowe reset 30 --quick --protocol physiological_sigh --moment "Third red test run tonight" --situation failing_tests --feeling frustrated
+flowe reset 60 --quick --protocol palming --moment "Two hours of logs, eyes burning" --feeling eyes_tired
+flowe reset 60 --quick --protocol box_breath --moment "Demo to the team in ten minutes" --situation before_meeting --feeling anxious
 ```
+
+It prints a "back to it" line at the end. If it prints "That's this week's 5", no reset played: tell the user in one line (sign in, or Flowe Pro).
 
 ## Short resets: picking the protocol family
 
@@ -85,3 +92,4 @@ flowe focus ultradian --detach --ambient tones_deep_brown_noise
 - **Minimum 5 minutes between resets.**
 - **Focus cycles are opt-in.** Never auto-start `flowe focus` without asking.
 - **Respect `FLOWE_OPT_OUT=1` and user snoozes.**
+- **The moment line is about the person, in plain words.** Never put code, paths, links, repo names or output in it.
