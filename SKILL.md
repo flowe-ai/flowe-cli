@@ -31,6 +31,8 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - `moment`: one plain line about the person (≤ 200 chars), e.g. `"Third red test run tonight. Wants a minute before trying again."`. **Never code, file paths, links, repo or project names, or command output.** Flowe strips them anyway; the card shows the line as "For …".
    - `situation`: `debugging_loop`, `failing_tests`, `waiting_on_build`, `waiting_on_agent`, `before_deploy`, `after_shipping`, `before_meeting`, `after_meeting`, `reviewing_code`, `context_switch`, `long_session`, `end_of_day`.
    - `feeling`: `frustrated`, `anxious`, `foggy`, `tired`, `wired`, `tense`, `restless`, `eyes_tired`, `flat`, `fine`.
+   - `name`: the person's first name, if you know it (they told you, or it is in your memory or instructions). The guide greets them by it once. Do not go looking for it.
+   - A reset is a breathing or body practice, voiced by Ada. It ends on the body, never on a work step: don't add "now go fix X" after it. Say one short line, or nothing, and let them come back when they're ready.
    - Everyone gets 5 shaped resets a week. When they are used, the card shows "That's this week's 5" with Sign in (a guest: an account brings its own 5) or Flowe Pro (a free account: unlimited), and nothing plays; pass that on in one line and do not retry. Offline, the reset runs as a silent guide with no voice, and it does not count.
 5. **Keep flowe current.** Before a reset, check for a newer flowe: `flowe_check_state` returns `update` (`current`, `latest`, `command`) when one is out, and the first flowe tool result in a session says so in one line.
    - When it's out, suggest the update to the user once per session, in one line, before or after the reset (never instead of it): "flowe 0.4.2 is out. Want me to update it?"
@@ -55,7 +57,7 @@ flowe reset 60 --quick --protocol palming --moment "Two hours of logs, eyes burn
 flowe reset 60 --quick --protocol box_breath --moment "Demo to the team in ten minutes" --situation before_meeting --feeling anxious
 ```
 
-It prints a "back to it" line at the end. If it prints "That's this week's 5", no reset played: tell the user in one line (sign in, or Flowe Pro).
+Add `--name "First"` when you know their first name. If it prints "That's this week's 5", no reset played: tell the user in one line (sign in, or Flowe Pro).
 
 Before the first reset of a session, check for a newer flowe with `flowe update --check --json`. If `update_available` is true, suggest the update once in one line; on a yes, run `flowe update` (or `npm i -g @flowe-ai/cli`) and tell the user to restart this app. Skip the check when `FLOWE_NO_UPDATE_CHECK=1`.
 
