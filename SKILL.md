@@ -25,7 +25,7 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - A reset → `flowe_reset` with `minutes` (the time they have), `moment`, `situation`, `feeling`, and `name` if you know it. Leave `protocol` out and Flowe picks; see below.
    - Real 5–15 min reset → `flowe_quick_reset` (`quick_reset`, `deploy_anxiety`, `logic_lock`, `context_switch`, `sprint_prep`, `executive_reset`, `presentation_prep`, `shutdown`).
    - Deeper recovery → `flowe_deep_reset` (`ht_stress`, `ht_anxiety`, `ht_burnout`, `ht_procrastination`, `ht_confidence`, `ht_people_pleasing`, `ht_relationships`, `ht_fears`, `ht_anger`).
-   - Focus session → `flowe_focus` (`action: "show"` or `action: "start"` once the user opts in).
+   - Focus session → `flowe_focus` (`action: "show"` or `action: "start"` once the user opts in). To offer one yourself, see "Focus sessions: when to offer".
    - Sign in → `flowe_auth` (renders an inline browser link + QR + code; no terminal detour).
 4. **Shaped resets:** on every `flowe_reset` (and `flowe_suggest_reset`), pass:
    - `minutes`: roughly how long they have. Estimate it: a build's or an agent's expected wait, "a couple of minutes", or what they said. Flowe picks the protocol by how they feel, then fits it to the time; a protocol never runs below its studied dose (cyclic sighing is always five minutes), so a reset can run a little longer than asked. Past ten minutes, offer a live Quick Reset instead.
@@ -89,13 +89,44 @@ Usually leave `protocol` out: Flowe picks by feeling, then time. Name one when t
 
 The full list, with sources: https://cli.flowe.ai/docs/protocols/
 
-## Focus cycles: when to offer
+## Focus sessions: when to offer
 
-Offer, do not auto-start, a focus cycle when starting a substantial task or deep-work block. **Focus cycles are opt-in.**
+A reset helps the moment; a focus session protects the next hour. When the person starts a substantial block of work, offer one, once. **Focus sessions are opt-in: offer, never start.**
 
-`"Want me to start a flowe focus session while we work? Cadence: pomodoro 25/5, dev 50/10, ultradian 90/15. Ambience: 1 spring birds, 2 soft rain, 3 brown noise, 4 LA sunrise, 5 quiet cafe, 0 none."`
+**Offer when** the work ahead is long and continuous, for example:
 
-## Focus cycles: picking ambience
+- they describe a feature, a migration, a refactor or a multi-step plan you'll work through together;
+- they say it will take an hour or more, or "let's get this done today";
+- it's the first substantial task of their day.
+
+**Don't offer** for a quick fix, a question, a review of a small diff, chat, or when they're about to leave. Don't offer in the middle of a reset, or with support-first signs (see above).
+
+**At most once a session, and a no lasts the day.** Before offering, call `flowe_check_state` and read `focus_offer`:
+
+- `can_offer: true` → offer.
+- `blocked_reason`: `focus_active` (a cycle is already running), `offered_this_session`, `declined_today` or `opted_out` → don't.
+
+**Match the cadence to the work:**
+
+| The work | Cadence |
+|---|---|
+| Scattered: reviews, small fixes, many interruptions | `pomodoro` 25 on, 5 off |
+| A solid feature or bug hunt | `dev` 50 on, 10 off |
+| Deep, uninterrupted work: design, a hard migration | `ultradian` 90 on, 15 off |
+
+**With MCP (preferred):** call `flowe_focus` with `action: "show"`, the `preset` you suggest, and a one-sentence `reason` about the work, in plain words (no code, paths or project names):
+
+```json
+{ "action": "show", "preset": "dev", "reason": "A long stretch on the billing migration ahead." }
+```
+
+The Focus Room card shows your suggestion; they pick the cadence and soundscape and start it, or tap Not now. Say one short line with it, or nothing. If they say no in chat instead, call `flowe_focus` with `action: "decline"`. Start (`action: "start"`) only when they ask you to.
+
+**Without MCP:** ask in one line, and start only on a yes:
+
+`"This looks like a long one. Want a flowe focus session while we work? I'd suggest dev (50 on, 10 off), with soft rain. Or pomodoro 25/5, ultradian 90/15; ambience 1 spring birds, 2 soft rain, 3 brown noise, 4 LA sunrise, 5 quiet cafe, 0 none."`
+
+## Focus sessions: picking ambience
 
 | Choice | Ambient id | Feel |
 |---|---|---|
@@ -115,6 +146,6 @@ flowe focus ultradian --detach --ambient tones_deep_brown_noise
 ## Guardrails
 
 - **Minimum 5 minutes between resets.**
-- **Focus cycles are opt-in.** Never auto-start `flowe focus` without asking.
+- **Focus sessions are opt-in.** Never auto-start `flowe focus` or `flowe_focus` start without a yes. Offer at most once a session; a no lasts the day.
 - **Respect `FLOWE_OPT_OUT=1` and user snoozes.**
 - **The moment line is about the person, in plain words.** Never put code, paths, links, repo names or output in it.
