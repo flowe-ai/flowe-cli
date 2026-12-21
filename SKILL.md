@@ -35,6 +35,7 @@ Use `flowe_focus` for all of these, never the shell, when the flowe tools are th
 You only act when the person writes, and nothing tells you how long they've been at it. Flowe's prompt hook does (Claude Code: `flowe hooks install`; `flowe setup claude-code` and `flowe install-skill` add it). Before a message, it may add one note starting `[flowe]` to your context:
 
 - **"…working for about 1 h 40 min without a break…"**: offer one short reset at a natural point in your reply: `flowe_suggest_reset` with `signal: "long_session"`, `minutes` and a calm `reason` about them. Once: if they say no or carry on, let it go. Flowe waits at least an hour before the next note, and never sends one while they're snoozed or in a focus cycle.
+- **"…on a break in their focus cycle…"**: breaks are quiet, so after your answer offer once to step away or take the short reset the note names (3 min on a break, 5 on the long one): the card through `flowe_suggest_reset` with those `minutes`, or in a terminal one line and `flowe_reset` with those `minutes` on a yes. Flowe sends it once per break, only while the reset fits before the next block, and not after they took one in it.
 - **"…the start of a stretch of work…"**: if this message begins a substantial block of work, offer a focus session (see "Focus sessions: when to offer"). If it's a question or a small fix, ignore the note.
 
 The note is for you. Don't quote it or mention the hook; offer in your own words, in one line, alongside your answer. Never start a reset or a focus session because of a note: they choose on the card.
@@ -48,7 +49,7 @@ Without the hook, judge it yourself: after an hour or more of steady work togeth
 When Flowe MCP tools are available, **always prefer them over shelling out to Bash**:
 
 1. **Before proactively suggesting a reset in a long session**, call `flowe_check_state` (read-only).
-   - If `can_suggest` is `false` (snoozed, cooldown, opted out, or already in a focus break), **do not** interrupt the user.
+   - If `can_suggest` is `false` (snoozed, cooldown or opted out), **do not** interrupt the user.
 2. **Proactive suggestion (never surprise the user with audio):**
    - Call `flowe_suggest_reset` with a calm one-sentence `reason` and matching `signal` (`long_session`, `debugging_loop`, `eye_strain`, `stress`, `overload`, `pre_wait`, `wind_down`).
    - This renders an inline Flowe card where the user can start a shaped reset, launch a real 5–15m Quick Reset (with inline sign-in if needed), or Snooze for 25 minutes.
@@ -153,7 +154,7 @@ A reset helps the moment; a focus session protects the next hour. When the perso
 
 The Focus Room card shows your suggestion; they pick the cadence and soundscape and start it, or tap Not now. Say one short line with it, or nothing. If they say no in chat instead, call `flowe_focus` with `action: "decline"`. Start (`action: "start"`) only when they ask you to.
 
-**While it runs** it lives outside the chat: the sound plays during focus blocks, a notification marks each break, and each break plays a guided reset. When they ask how long is left, or to pause, resume, skip, stop or change the sound, call `flowe_focus` with that action (see "Commands"). The card has the same buttons.
+**While it runs** it lives outside the chat: the sound plays during focus blocks, a notification marks each break, and breaks are quiet: nothing plays unless they take the short reset the card, the menu bar or the notification offers (one per break: after it, the offer goes). When they ask how long is left, or to pause, resume, skip, stop or change the sound, call `flowe_focus` with that action (see "Commands"). The card has the same buttons.
 
 **Without MCP:** ask in one line, and start only on a yes:
 
