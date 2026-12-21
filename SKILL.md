@@ -1,6 +1,6 @@
 ---
 name: flowe
-description: Protect the user's attention during long AI coding sessions with Flowe resets and focus cycles. Prefer MCP tools (flowe_check_state, flowe_suggest_reset, flowe_reset, flowe_quick_reset, flowe_deep_reset, flowe_focus, flowe_auth) so supporting harnesses render interactive Dusk + Peek Flowe components inline; fall back to the flowe CLI when MCP is unavailable.
+description: Offer Flowe resets and focus sessions that protect the user's attention in long AI coding sessions - when a "[flowe]" note in your context says one is due, when a big block of work starts, or when they sound stuck, tense or tired. Also runs their commands, such as /flowe focus start, pause, resume, skip, stop, status or sound <name> (or the same in plain words). Prefer MCP tools (flowe_check_state, flowe_suggest_reset, flowe_reset, flowe_quick_reset or its alias flowe_nsdr, flowe_deep_reset, flowe_focus, flowe_auth) so supporting harnesses render interactive Flowe cards inline; fall back to the flowe CLI when MCP is unavailable.
 ---
 
 # flowe
@@ -11,6 +11,37 @@ Flowe supports three reset tiers plus focus cycles:
 2. **Real Quick Resets (`5–15 min`, live Flowe AI voice, authenticated)** — listen-only NSDR sessions with live guide + ambient mix (`flowe_quick_reset` / `flowe quick`).
 3. **Real Deep Resets (`30–50 min`, live two-way voice with Ada, Flowe Pro or a team plan)** — longer sessions for what keeps coming back: burnout, anxiety, persistent blocks (`flowe_deep_reset` / `flowe deep`).
 4. **Focus Cycles (`pomodoro` 25/5, `dev` 50/10, `ultradian` 90/15)** — detached work/break timers with ambient soundscapes (`flowe_focus` / `flowe focus`).
+
+## Commands: /flowe …
+
+People can steer Flowe themselves: `/flowe focus pause` in Claude Code (`$flowe focus pause` in Codex), or the same in plain words ("pause my focus session", "switch to brown noise", "stop focus"). When this skill loads with words after its name, they are the command. A command is their yes: do it at once, with no offer and no check first, then confirm in one short line from the tool's reply.
+
+| They type | You call `flowe_focus` with |
+|---|---|
+| `/flowe focus` or `/flowe focus start [pomodoro\|dev\|ultradian] [sound]` | `action: "start"`, the `preset` they named (none: the one that fits the work, `dev` if unsure) and `ambient` (none: soft rain) |
+| `/flowe focus status` | `action: "status"` (time left, phase, sound) |
+| `/flowe focus pause`, `resume`, `skip` | that action (`skip` moves to the next phase) |
+| `/flowe focus stop` (or `end`, `quit`) | `action: "stop"` |
+| `/flowe focus sound brown noise` (or `ambience`, `ambient`) | `action: "sound"`, `ambient: "brown noise"` |
+
+`ambient` takes an id or plain words: soft rain, forest rain, rain on tent, distant thunder, spring birds, mountain stream, mountain wind, snowfall hush, bamboo grove, summer night, classic beach, LA sunrise, lighthouse evening, summer park, quiet cafe, fireplace, night train, warm fan, brown noise, analog pad, singing bowls, deep drone, or `off` for silence. If the reply says there's no such sound, pass on the names it lists in one line.
+
+Other commands: `/flowe reset [minutes]` → `flowe_reset` with `minutes` (2 if none) and the moment as usual; `/flowe` alone → `flowe_check_state`, then say in one line what's running and what they can type.
+
+Use `flowe_focus` for all of these, never the shell, when the flowe tools are there. Without them, run the CLI: `flowe focus dev --detach --ambient "brown noise"`, `flowe focus status`, `flowe focus pause` (or `resume`, `skip`, `stop`), `flowe focus sound rain`.
+
+## Notes from flowe: when to offer
+
+You only act when the person writes, and nothing tells you how long they've been at it. Flowe's prompt hook does (Claude Code: `flowe hooks install`; `flowe setup claude-code` and `flowe install-skill` add it). Before a message, it may add one note starting `[flowe]` to your context:
+
+- **"…working for about 1 h 40 min without a break…"**: offer one short reset at a natural point in your reply: `flowe_suggest_reset` with `signal: "long_session"`, `minutes` and a calm `reason` about them. Once: if they say no or carry on, let it go. Flowe waits at least an hour before the next note, and never sends one while they're snoozed or in a focus cycle.
+- **"…the start of a stretch of work…"**: if this message begins a substantial block of work, offer a focus session (see "Focus sessions: when to offer"). If it's a question or a small fix, ignore the note.
+
+The note is for you. Don't quote it or mention the hook; offer in your own words, in one line, alongside your answer. Never start a reset or a focus session because of a note: they choose on the card.
+
+**Where no card shows.** Claude Code in a terminal draws no Flowe cards; the note and the tool's reply say so. Offer in one line in your own words ("Want a 3-minute reset before the next run?") and never say there's a card. On a yes, call `flowe_reset` (or `flowe_focus` with `action: "start"`). Once a focus cycle starts, say in one line that it's running and that they can ask you to pause, skip or stop it, or change the sound (`/flowe focus pause` works too).
+
+Without the hook, judge it yourself: after an hour or more of steady work together, or when they sound stuck, tense or tired, call `flowe_check_state`. `session_minutes` is how long they've been working.
 
 ## Preferred Path: MCP Tools (Interactive Inline Components)
 
@@ -122,11 +153,15 @@ A reset helps the moment; a focus session protects the next hour. When the perso
 
 The Focus Room card shows your suggestion; they pick the cadence and soundscape and start it, or tap Not now. Say one short line with it, or nothing. If they say no in chat instead, call `flowe_focus` with `action: "decline"`. Start (`action: "start"`) only when they ask you to.
 
+**While it runs** it lives outside the chat: the sound plays during focus blocks, a notification marks each break, and each break plays a guided reset. When they ask how long is left, or to pause, resume, skip, stop or change the sound, call `flowe_focus` with that action (see "Commands"). The card has the same buttons.
+
 **Without MCP:** ask in one line, and start only on a yes:
 
 `"This looks like a long one. Want a flowe focus session while we work? I'd suggest dev (50 on, 10 off), with soft rain. Or pomodoro 25/5, ultradian 90/15; ambience 1 spring birds, 2 soft rain, 3 brown noise, 4 LA sunrise, 5 quiet cafe, 0 none."`
 
 ## Focus sessions: picking ambience
+
+Pass `ambient` as an id or in plain words; to change it while a cycle runs, `flowe_focus` with `action: "sound"`. The usual picks:
 
 | Choice | Ambient id | Feel |
 |---|---|---|
@@ -145,7 +180,8 @@ flowe focus ultradian --detach --ambient tones_deep_brown_noise
 
 ## Guardrails
 
+- **Offer, never start.** A `[flowe]` note is a cue to offer, not to run anything.
 - **Minimum 5 minutes between resets.**
-- **Focus sessions are opt-in.** Never auto-start `flowe focus` or `flowe_focus` start without a yes. Offer at most once a session; a no lasts the day.
+- **Focus sessions are opt-in.** Never auto-start `flowe focus` or `flowe_focus` start without a yes. Offer at most once a session; a no lasts the day. A `/flowe focus` command is a yes.
 - **Respect `FLOWE_OPT_OUT=1` and user snoozes.**
 - **The moment line is about the person, in plain words.** Never put code, paths, links, repo names or output in it.
