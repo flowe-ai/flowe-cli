@@ -69,7 +69,7 @@ When Flowe MCP tools are available, **always prefer them over shelling out to Ba
    - When the result says the full protocol needs longer ("The full Resonance Breathing takes about 5 min"), offer it once, later, when they have the time. The done card offers it too.
    - **On their phone.** When they'll step away from the desk (a walk, a window, outside) or ask for it on their phone, pass `deliver: "phone"`. The card shows a QR code they scan with the phone's camera; it plays there, in the browser, and nothing plays here. Where no card shows, give them the link from the result. The offer card has its own Send to phone button.
    - The done card asks "How tense are you now?" (0–10). Don't ask again in chat. A signed-in person's answers steer which resets Flowe picks for them.
-   - Everyone gets 5 shaped resets a week. When they are used, the card shows "That's this week's 5" with Sign in (a guest: an account brings its own 5) or Flowe Pro (a free account: unlimited), and nothing plays; pass that on in one line and do not retry. Offline, the reset runs as a silent guide with no voice, and it does not count.
+   - Everyone gets 5 shaped resets a week. When they are used, the card shows "That's this week's 5" with Sign in (a guest: an account brings its own 5) or Flowe Pro (a free account: unlimited), and nothing plays; pass that on in one line and do not retry. The same goes for "This network's free resets are used": people without an account share those, and signing in brings their own 5. Offline, the reset runs as a silent guide with no voice, and it does not count.
 5. **Keep flowe current.** Before a reset, check for a newer flowe: `flowe_check_state` returns `update` (`current`, `latest`, `command`) when one is out, and the first flowe tool result in a session says so in one line.
    - When it's out, suggest the update to the user once per session, in one line, before or after the reset (never instead of it): "flowe 0.4.2 is out. Want me to update it?"
    - If they say yes, run `npm i -g @flowe-ai/cli` (or `flowe update`), then tell them to restart this app so it loads the new version. If npm needs permissions you don't have, give them the command to run.
@@ -96,7 +96,7 @@ flowe reset 3m --quick --moment "Demo to the team in ten minutes" --situation be
 flowe reset 5m --quick --protocol cyclic_sighing --moment "Wants their daily five minutes"
 ```
 
-Add `--name "First"` when you know their first name. If it prints "That's this week's 5", no reset played: tell the user in one line (sign in, or Flowe Pro). If it prints where to find help, no reset played: follow "Support first" above.
+Add `--name "First"` when you know their first name. If it prints "That's this week's 5" or "This network's free resets for the week are used", no reset played: tell the user in one line (sign in, or Flowe Pro). If it prints where to find help, no reset played: follow "Support first" above.
 
 Before the first reset of a session, check for a newer flowe with `flowe update --check --json`. If `update_available` is true, suggest the update once in one line; on a yes, run `flowe update` (or `npm i -g @flowe-ai/cli`) and tell the user to restart this app. Skip the check when `FLOWE_NO_UPDATE_CHECK=1`.
 
